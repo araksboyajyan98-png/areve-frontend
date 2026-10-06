@@ -20,9 +20,80 @@ const LINKS = [
 export const Header = () => {
   const t = useT();
   const [open, setOpen] = useState(false);
+  const [logoHidden, setLogoHidden] = useState(false);
+  const [activeSection, setActiveSection] = useState<string | null>(null);
   const headerRef = useRef<HTMLElement>(null);
 
   useHeaderHeight(headerRef);
+
+  useEffect(() => {
+    let previousY = window.scrollY;
+    let frame = 0;
+
+    const onScroll = () => {
+      if (frame) return;
+      frame = window.requestAnimationFrame(() => {
+        const currentY = window.scrollY;
+        const delta = currentY - previousY;
+
+        if (currentY <= 0) {
+          setLogoHidden(false);
+          previousY = currentY;
+        } else if (Math.abs(delta) >= 8) {
+          setLogoHidden(delta > 0);
+          previousY = currentY;
+        }
+
+        frame = 0;
+      });
+    };
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.cancelAnimationFrame(frame);
+    };
+  }, []);
+
+  useEffect(() => {
+    const header = headerRef.current;
+    const nav = header?.querySelector<HTMLElement>(".nav-row");
+    if (!nav) return;
+
+    const sections = LINKS.map(({ href }) => document.querySelector<HTMLElement>(href)).filter(
+      (section): section is HTMLElement => section !== null
+    );
+    let observer: IntersectionObserver | undefined;
+
+    const observeSections = () => {
+      observer?.disconnect();
+      const navHeight = nav.getBoundingClientRect().height;
+      observer = new IntersectionObserver(
+        () => {
+          const activationLine = Math.ceil(navHeight) + 14;
+          const current = sections.find((section) => {
+            const rect = section.getBoundingClientRect();
+            return rect.top <= activationLine && rect.bottom > activationLine;
+          });
+          const previous = [...sections]
+            .reverse()
+            .find((section) => section.getBoundingClientRect().top <= activationLine);
+          setActiveSection((current ?? previous)?.id ?? null);
+        },
+        { rootMargin: `-${Math.ceil(navHeight) + 14}px 0px -65% 0px` }
+      );
+
+      sections.forEach((section) => observer?.observe(section));
+    };
+
+    observeSections();
+    const resizeObserver = new ResizeObserver(observeSections);
+    resizeObserver.observe(nav);
+    return () => {
+      observer?.disconnect();
+      resizeObserver.disconnect();
+    };
+  }, []);
 
   /*
    * В оригинале меню держалось на чекбоксе — с ним нельзя закрыть по Escape
@@ -39,7 +110,11 @@ export const Header = () => {
   }, [open]);
 
   return (
-    <header className="site-header" ref={headerRef}>
+    <>
+    <header
+      className={cn("site-header", logoHidden && !open && "logo-hidden")}
+      ref={headerRef}
+    >
       <Container className="nav-row">
         <button
           type="button"
@@ -60,7 +135,15 @@ export const Header = () => {
           className={cn("nav-links", open && "open")}
         >
           {LINKS.map((link) => (
-            <a key={link.href} href={link.href} onClick={() => setOpen(false)}>
+            <a
+              key={link.href}
+              href={link.href}
+              aria-current={activeSection === link.href.slice(1) ? "location" : undefined}
+              onClick={() => {
+                setActiveSection(link.href.slice(1));
+                setOpen(false);
+              }}
+            >
               {t(link.key)}
             </a>
           ))}
@@ -70,7 +153,15 @@ export const Header = () => {
             стили, и граница 640px остаётся в одном месте. Скрытая ссылка
             убрана из обхода по Tab и от скринридера — display: none.
           */}
-          <a href="#contact" className="nav-cta-wide" onClick={() => setOpen(false)}>
+          <a
+            href="#contact"
+            className="nav-cta-wide"
+            aria-current={activeSection === "contact" ? "location" : undefined}
+            onClick={() => {
+              setActiveSection("contact");
+              setOpen(false);
+            }}
+          >
             <strong>{t("nav.contact")}</strong>
           </a>
 
@@ -80,18 +171,17 @@ export const Header = () => {
           </a>
         </nav>
 
-        {/*
-          Отдельный элемент, а не рамка у меню или логотипа: у логотипа она
-          потребовала бы растянуть ссылку во всю ширину, и нажатием стала бы
-          пустота по бокам от него.
-        */}
-        <span className="nav-divider" aria-hidden="true" />
-
+      </Container>
+      <div className="brand-bar" inert={logoHidden && !open}>
+      <Container>
         <a className="brand" href="#hero" aria-label={t("nav.brandAria")}>
           <img className="logo-wordmark" src="/images/logo.webp" alt="Արևէ" width={187} height={120} />
           <span className="brand-tagline">{t("nav.tagline")}</span>
         </a>
       </Container>
+      </div>
     </header>
+    <div className="site-header-spacer" aria-hidden="true" />
+    </>
   );
 };

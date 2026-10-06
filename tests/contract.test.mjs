@@ -25,7 +25,7 @@ const SERVER_ERROR_CODES = [
 ];
 
 /** Поля, которые принимает POST /api/leads. */
-const SERVER_FIELDS = ["name", "phone", "message", "website"];
+const SERVER_FIELDS = ["name", "email", "phone", "message", "website"];
 
 /** Имя скрытого поля-ловушки; на сервере это HONEYPOT_FIELD. */
 const HONEYPOT_FIELD = "website";
@@ -74,7 +74,7 @@ test("ограничения длины совпадают с серверным
   );
 
   assert.equal(
-    LeadFormSchema.safeParse({ name: "Լիլիթ", phone: "095 313 633" }).success,
+    LeadFormSchema.safeParse({ name: "Լիլիթ", email: "parent@example.com", phone: "095 313 633" }).success,
     true,
     "форма отвергла заявку, которую сервер принял бы"
   );
@@ -87,7 +87,7 @@ test("ограничения длины совпадают с серверным
 const post = (data) => mockAdapter({ method: "post", url: "/leads", data: JSON.stringify(data) });
 
 test("мок отвечает на успешную заявку как сервер", async () => {
-  const response = await post({ name: "Լիլիթ", phone: "095 313 633" });
+  const response = await post({ name: "Լիլիթ", email: "parent@example.com", phone: "095 313 633" });
 
   assert.equal(response.status, 201);
   assert.deepEqual(Object.keys(response.data), ["id"], "наружу уходит только id");
@@ -105,6 +105,7 @@ test("мок отвечает на пустое тело как сервер", a
       // Форма details: [{ field, message }] и без введённых значений
       assert.deepEqual(payload.details, [
         { field: "name", message: "name" },
+        { field: "email", message: "email" },
         { field: "phone", message: "phone" },
       ]);
       return true;

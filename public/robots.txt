@@ -2,4 +2,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://arevecenter.am/sitemap.xml
+Sitemap: https://arevecenter.com/sitemap.xml

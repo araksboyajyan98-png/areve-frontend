@@ -10,6 +10,7 @@ import { isValidPhone } from "../lib/phone";
  */
 export const LeadFormSchema = z.object({
   name: z.string().trim().min(1, "validation.name").max(100, "validation.tooLong"),
+  email: z.string().trim().min(1, "validation.email").max(254, "validation.email").email("validation.email"),
   phone: z.string().trim().refine(isValidPhone, "validation.phone"),
   message: z.string().trim().max(2000, "validation.message").optional(),
   /** Ловушка для ботов: человек её не видит и не заполняет. */

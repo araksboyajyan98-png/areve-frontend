@@ -29,6 +29,8 @@ export const contact = defineSection({
 
     nameLabel: "Անուն",
     namePlaceholder: "Ձեր անունը",
+    emailLabel: "Էլ. փոստ",
+    emailPlaceholder: "Ձեր էլ. փոստի հասցեն",
     phoneLabel: "Հեռախոսահամար",
     phonePlaceholder: "+374",
     messageLabel: "Հաղորդագրություն",

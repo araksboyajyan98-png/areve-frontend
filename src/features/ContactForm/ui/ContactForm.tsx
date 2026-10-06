@@ -9,7 +9,7 @@ import { LeadFormSchema, type LeadFormValues } from "../zod/schema";
 import { SuccessDialog } from "./SuccessDialog";
 
 /** Поля, которым сервер вправе адресовать разбор. Ловушка сюда не входит. */
-const VISIBLE_FIELDS = ["name", "phone", "message"] as const;
+const VISIBLE_FIELDS = ["name", "email", "phone", "message"] as const;
 type VisibleField = (typeof VISIBLE_FIELDS)[number];
 
 const isVisibleField = (field: string): field is VisibleField =>
@@ -95,6 +95,25 @@ export const ContactForm = () => {
           {errors.name && (
             <p className="field-error" id="name-error" role="alert">
               {fieldError(errors.name.message)}
+            </p>
+          )}
+        </div>
+
+        <div>
+          <label htmlFor="email">{t("contact.emailLabel")}</label>
+          <input
+            id="email"
+            type="email"
+            autoComplete="email"
+            required
+            placeholder={t("contact.emailPlaceholder")}
+            aria-invalid={Boolean(errors.email)}
+            aria-describedby={errors.email ? "email-error" : undefined}
+            {...register("email")}
+          />
+          {errors.email && (
+            <p className="field-error" id="email-error" role="alert">
+              {fieldError(errors.email.message)}
             </p>
           )}
         </div>

@@ -15,16 +15,22 @@ import { useEffect, type RefObject } from "react";
 export function useHeaderHeight(ref: RefObject<HTMLElement | null>) {
   useEffect(() => {
     const header = ref.current;
-    if (!header) return;
+    const nav = header?.querySelector<HTMLElement>(".nav-row");
+    const brand = header?.querySelector<HTMLElement>(".brand-bar");
+    if (!header || !nav || !brand) return;
 
     const apply = () => {
-      document.documentElement.style.setProperty("--header-height", `${header.offsetHeight}px`);
+      const navHeight = nav.offsetHeight;
+      const headerHeight = navHeight + brand.offsetHeight;
+      document.documentElement.style.setProperty("--nav-height", `${navHeight}px`);
+      document.documentElement.style.setProperty("--header-height", `${headerHeight}px`);
     };
 
     apply();
 
     const observer = new ResizeObserver(apply);
-    observer.observe(header);
+    observer.observe(nav);
+    observer.observe(brand);
     return () => observer.disconnect();
   }, [ref]);
 }

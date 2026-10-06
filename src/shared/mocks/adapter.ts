@@ -51,6 +51,9 @@ const routes: Array<[method: string, pattern: string, handler: Handler]> = [
        */
       const details: Array<{ field: string; message: string }> = [];
       if (!body.name?.trim()) details.push({ field: "name", message: "name" });
+      if (!body.email?.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(body.email)) {
+        details.push({ field: "email", message: "email" });
+      }
       if (!body.phone?.trim()) details.push({ field: "phone", message: "phone" });
       if (details.length > 0) {
         return fail(c, 400, "VALIDATION_FAILED", "Check the form fields", details);
