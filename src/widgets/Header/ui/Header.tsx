@@ -115,7 +115,13 @@ export const Header = () => {
       className={cn("site-header", logoHidden && !open && "logo-hidden")}
       ref={headerRef}
     >
-      <Container className="nav-row">
+      {/*
+        Фон и нижняя линия — на обёртке во всю ширину окна, а не на Container:
+        у того max-width, и на широком мониторе полоса меню обрывалась,
+        не доходя до краёв, тогда как полоса логотипа шла от края до края.
+      */}
+      <div className="nav-row">
+      <Container className="nav-inner">
         <button
           type="button"
           className="nav-burger"
@@ -150,7 +156,7 @@ export const Header = () => {
 
           {/*
             Две ссылки вместо подстановки адреса через скрипт: показ решают
-            стили, и граница 640px остаётся в одном месте. Скрытая ссылка
+            стили, и граница 760px остаётся в одном месте. Скрытая ссылка
             убрана из обхода по Tab и от скринридера — display: none.
           */}
           <a
@@ -172,6 +178,7 @@ export const Header = () => {
         </nav>
 
       </Container>
+      </div>
       <div className="brand-bar" inert={logoHidden && !open}>
       <Container>
         <a className="brand" href="#hero" aria-label={t("nav.brandAria")}>
